@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env*.local
+atlas-credentials.env
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
