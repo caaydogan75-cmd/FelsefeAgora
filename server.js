@@ -30,6 +30,18 @@ const PORT = process.env.PORT || 8080;
 // Middleware for parsing JSON requests
 app.use(express.json());
 
+// Explicit headers for PWA Service Worker & Manifest
+app.get('/sw.js', (req, res) => {
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(path.join(__dirname, 'sw.js'));
+});
+
+app.get('/manifest.json', (req, res) => {
+    res.setHeader('Content-Type', 'application/manifest+json');
+    res.sendFile(path.join(__dirname, 'manifest.json'));
+});
+
 // Serve static files (HTML, CSS, JS) from the root folder
 app.use(express.static(path.join(__dirname)));
 

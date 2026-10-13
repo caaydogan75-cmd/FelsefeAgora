@@ -239,6 +239,13 @@ const elements = {
     tabPendingCount: document.getElementById('tab-pending-count'),
     tabApprovedCount: document.getElementById('tab-approved-count'),
     
+    // PWA Elements
+    btnPwaInstall: document.getElementById('btn-pwa-install'),
+    pwaInstallBanner: document.getElementById('pwa-install-banner'),
+    btnPwaBannerInstall: document.getElementById('btn-pwa-banner-install'),
+    btnPwaBannerClose: document.getElementById('btn-pwa-banner-close'),
+    modalIosInstall: document.getElementById('modal-ios-install'),
+
     toastContainer: document.getElementById('toast-container')
 };
 
@@ -248,6 +255,130 @@ function initApp() {
     setupEventListeners();
     renderHeroQuote();
     loadEssaysFromStorage();
+    initPWA();
+}
+
+// --- PROGRESSIVE WEB APP (PWA) LOGIC ---
+let deferredPrompt = null;
+
+function initPWA() {
+    // 1. Service Worker Kaydı
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then((registration) => {
+                    console.log('[PWA] Service Worker aktif. Kapsam:', registration.scope);
+                    
+                    // Yeni sürüm yayınlandığında kontrol et
+                    registration.addEventListener('updatefound', () => {
+                        const newWorker = registration.installing;
+                        if (newWorker) {
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    showToast('Agora güncellendi. Sayfayı yenileyerek yeni sürüme geçebilirsiniz.', 'info');
+                                }
+                            });
+                        }
+                    });
+                })
+                .catch((error) => {
+                    console.error('[PWA] Service Worker kayıt hatası:', error);
+                });
+        });
+    }
+
+    // 2. Halihazırda yüklü mü kontrolü (Standalone Mod)
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+        console.log('[PWA] Uygulama yüklü (standalone) modda çalışıyor.');
+        return; // Zaten yüklüyse butonları gösterme
+    }
+
+    // 3. iOS Cihaz Tespiti (Safari'de beforeinstallprompt olmadığı için rehber gösterilir)
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if (isIos && !isStandalone) {
+        if (elements.btnPwaInstall) {
+            elements.btnPwaInstall.classList.remove('hidden');
+            elements.btnPwaInstall.addEventListener('click', () => {
+                if (elements.modalIosInstall) elements.modalIosInstall.classList.remove('hidden');
+            });
+        }
+
+        const dismissed = localStorage.getItem('agora_pwa_dismissed');
+        if (!dismissed && elements.pwaInstallBanner) {
+            setTimeout(() => {
+                elements.pwaInstallBanner.classList.remove('hidden');
+            }, 3000);
+        }
+    }
+
+    // 4. beforeinstallprompt Dinleyicisi (Chrome, Edge, Opera, Samsung Internet vb.)
+    window.addEventListener('beforeinstallprompt', (e) => {
+        // Varsayılan tarayıcı mini bildirimini durdur
+        e.preventDefault();
+        deferredPrompt = e;
+        console.log('[PWA] beforeinstallprompt hazır, yükleme butonu aktif.');
+
+        // Üst menüdeki "Uygulamayı Yükle" butonunu göster
+        if (elements.btnPwaInstall) {
+            elements.btnPwaInstall.classList.remove('hidden');
+        }
+
+        // Kapatılmamışsa alt kayan bildirim çubuğunu göster
+        const dismissed = localStorage.getItem('agora_pwa_dismissed');
+        if (!dismissed && elements.pwaInstallBanner) {
+            setTimeout(() => {
+                elements.pwaInstallBanner.classList.remove('hidden');
+            }, 2500);
+        }
+    });
+
+    // 5. Yükleme Butonları Tıklama Olayları
+    const handleInstallClick = async () => {
+        if (!deferredPrompt) {
+            if (isIos) {
+                if (elements.modalIosInstall) elements.modalIosInstall.classList.remove('hidden');
+            } else {
+                showToast('Uygulama tarayıcınızın menüsünden (⋮) "Uygulamayı Yükle" seçilerek kurulabilir.', 'info');
+            }
+            return;
+        }
+
+        deferredPrompt.prompt();
+        const choiceResult = await deferredPrompt.userChoice;
+        console.log('[PWA] Kullanıcı kararı:', choiceResult.outcome);
+
+        if (choiceResult.outcome === 'accepted') {
+            showToast('Agora cihazınıza yükleniyor...', 'success');
+            if (elements.btnPwaInstall) elements.btnPwaInstall.classList.add('hidden');
+            if (elements.pwaInstallBanner) elements.pwaInstallBanner.classList.add('hidden');
+        }
+        deferredPrompt = null;
+    };
+
+    if (elements.btnPwaInstall) {
+        elements.btnPwaInstall.addEventListener('click', handleInstallClick);
+    }
+
+    if (elements.btnPwaBannerInstall) {
+        elements.btnPwaBannerInstall.addEventListener('click', handleInstallClick);
+    }
+
+    if (elements.btnPwaBannerClose) {
+        elements.btnPwaBannerClose.addEventListener('click', () => {
+            if (elements.pwaInstallBanner) elements.pwaInstallBanner.classList.add('hidden');
+            localStorage.setItem('agora_pwa_dismissed', 'true');
+        });
+    }
+
+    // 6. Uygulama Başarıyla Yüklendiğinde
+    window.addEventListener('appinstalled', () => {
+        console.log('[PWA] Agora başarıyla yüklendi!');
+        showToast('Agora başarıyla cihazınıza yüklendi!', 'success');
+        if (elements.btnPwaInstall) elements.btnPwaInstall.classList.add('hidden');
+        if (elements.pwaInstallBanner) elements.pwaInstallBanner.classList.add('hidden');
+        deferredPrompt = null;
+    });
 }
 
 // --- LOCAL STORAGE HELPERS ---

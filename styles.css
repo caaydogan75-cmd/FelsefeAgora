@@ -1300,9 +1300,199 @@ body.theme-light .inline-reply-textarea {
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .nav-container { flex-direction: column; gap: 16px; align-items: stretch; }
-    .nav-controls { justify-content: space-between; }
+    .nav-controls { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .form-row { grid-template-columns: 1fr; }
     .hero-card { flex-direction: column; text-align: center; }
     .reader-tab-pane { padding: 20px; }
     .virtual-teacher-grid { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   PROGRESSIVE WEB APP (PWA) STYLES
+   ========================================================================== */
+
+/* Navbar PWA Install Button */
+.btn-pwa-install {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.18), rgba(202, 138, 4, 0.3));
+    border: 1px solid rgba(234, 179, 8, 0.55);
+    color: #fef08a;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 2px 10px rgba(234, 179, 8, 0.15);
+}
+
+.btn-pwa-install:hover {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.3), rgba(202, 138, 4, 0.45));
+    border-color: #fef08a;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 18px rgba(234, 179, 8, 0.35);
+}
+
+body.theme-light .btn-pwa-install {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 1px solid #d97706;
+    color: #92400e;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.15);
+}
+
+body.theme-light .btn-pwa-install:hover {
+    background: linear-gradient(135deg, #fde68a, #fcd34d);
+    color: #78350f;
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.25);
+}
+
+/* Floating Bottom Install Banner */
+.pwa-install-banner {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92%, 460px);
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(234, 179, 8, 0.35);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(234, 179, 8, 0.15);
+    z-index: 1000;
+    animation: slideUpBanner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUpBanner {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 40px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+body.theme-light .pwa-install-banner {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.15), 0 0 20px rgba(217, 119, 6, 0.12);
+}
+
+.pwa-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.pwa-banner-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    flex-shrink: 0;
+    object-fit: cover;
+}
+
+.pwa-banner-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.pwa-banner-title {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.pwa-banner-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 2px 0 0 0;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pwa-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.pwa-banner-actions .btn-sm {
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+/* iOS Installation Guide Modal Details */
+.ios-instructions {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.ios-intro {
+    margin-bottom: 16px;
+    color: var(--text-primary);
+}
+
+.ios-steps-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ios-steps-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+body.theme-light .ios-steps-list li {
+    background: #f9fafb;
+}
+
+.ios-steps-list .step-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    color: #0b0f19;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.ios-icon-highlight {
+    color: #38bdf8;
+    margin: 0 4px;
+    font-size: 14px;
 }

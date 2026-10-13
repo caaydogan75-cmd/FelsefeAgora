@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#090d16" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+
+    <!-- Golden Metallic Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="25%" stop-color="#eab308" />
+      <stop offset="70%" stop-color="#ca8a04" />
+      <stop offset="100%" stop-color="#a16207" />
+    </linearGradient>
+
+    <!-- Accent Glow -->
+    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eab308" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.6" />
+    </filter>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Ambient Glow in Center -->
+  <circle cx="256" cy="256" r="210" fill="url(#glowGrad)" />
+
+  <!-- Outer Circular Ring (Agora Motif) -->
+  <circle cx="256" cy="256" r="195" fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-opacity="0.4" stroke-dasharray="8 6" />
+  <circle cx="256" cy="256" r="185" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-opacity="0.6" />
+
+  <!-- Ancient Temple / Agora Pediment & Columns & Quill Icon -->
+  <g filter="url(#shadow)">
+    <!-- Temple Triangular Pediment / Roof -->
+    <path d="M 120 185 L 256 105 L 392 185 Z" fill="url(#goldGrad)" />
+    <!-- Pediment Inner Carving -->
+    <circle cx="256" cy="155" r="14" fill="#0f172a" />
+    <!-- Pediment Architrave / Base Beam -->
+    <rect x="110" y="185" width="292" height="18" rx="4" fill="url(#goldGrad)" />
+
+    <!-- 4 Classic Pillars -->
+    <!-- Pillar 1 -->
+    <rect x="135" y="212" width="22" height="150" rx="3" fill="url(#goldGrad)" />
+    <!-- Pillar 2 -->
+    <rect x="200" y="212" width="22" height="150" rx="3" fill="url(#goldGrad)" />
+    <!-- Pillar 3 -->
+    <rect x="290" y="212" width="22" height="150" rx="3" fill="url(#goldGrad)" />
+    <!-- Pillar 4 -->
+    <rect x="355" y="212" width="22" height="150" rx="3" fill="url(#goldGrad)" />
+
+    <!-- Temple Floor / Steps -->
+    <rect x="110" y="365" width="292" height="16" rx="3" fill="url(#goldGrad)" />
+    <rect x="90" y="385" width="332" height="20" rx="4" fill="url(#goldGrad)" />
+
+    <!-- Central Philosophy Feather Quill in Center of Temple -->
+    <!-- Quill Shaft and Vane -->
+    <path d="M 270 205 C 235 240, 230 290, 245 340 L 256 355 L 260 335 C 275 280, 285 240, 270 205 Z" fill="#ffffff" opacity="0.95" />
+    <path d="M 252 230 L 256 355" stroke="#ca8a04" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- Greek Key Pattern or Subtitle 'AGORA' -->
+  <text x="256" y="445" font-family="'Cinzel', 'Times New Roman', serif" font-size="34" font-weight="bold" fill="url(#goldGrad)" text-anchor="middle" letter-spacing="9">AGORA</text>
+</svg>

@@ -20,6 +20,9 @@
       "index.html",
       "styles.css",
       "app.js",
+      "manifest.json",
+      "sw.js",
+      "icons/**/*",
       "ders_ozeti.md",
       ".env.example"
     ]

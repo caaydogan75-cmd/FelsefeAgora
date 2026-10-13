@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agora | Felsefe Sınıfı Portföyü & Düşünce Atölyesi</title>
     <meta name="description" content="Arzu Hoca Felsefe Sınıfı öğrencilerinin felsefi düşünce ve makalelerinin yer aldığı sınıf portföyü.">
+    
+    <!-- PWA Web App Manifest & Mobile Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Agora">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +40,9 @@
             <div class="nav-controls">
                 <button id="btn-theme-toggle" class="btn-icon" title="Tema Değiştir">
                     <i class="fa-solid fa-moon"></i>
+                </button>
+                <button id="btn-pwa-install" class="btn btn-pwa-install hidden" title="Uygulamayı Cihazınıza Yükleyin">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> <span>Uygulamayı Yükle</span>
                 </button>
                 <button id="btn-open-submit" class="btn btn-primary">
                     <i class="fa-solid fa-pen-nib"></i> <span>Yazı Gönder</span>
@@ -353,6 +367,58 @@
             </form>
         </div>
     </div>
+
+    <!-- MODAL: iOS PWA INSTALL GUIDE -->
+    <div id="modal-ios-install" class="modal-overlay hidden" role="dialog" aria-modal="true">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <i class="fa-brands fa-apple modal-icon"></i>
+                    <h3>iPhone / iPad İçin Yükleme</h3>
+                </div>
+                <button class="btn-icon modal-close" data-close="modal-ios-install" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body ios-instructions">
+                <p class="ios-intro">Agora uygulamasını cihazınıza tam ekran ve çevrimdışı çalışacak şekilde yükleyebilirsiniz:</p>
+                <ol class="ios-steps-list">
+                    <li>
+                        <span class="step-num">1</span>
+                        <span>Safari tarayıcısının en altındaki <strong>Paylaş (Share)</strong> <i class="fa-solid fa-arrow-up-from-bracket ios-icon-highlight"></i> simgesine dokunun.</span>
+                    </li>
+                    <li>
+                        <span class="step-num">2</span>
+                        <span>Açılan menüde aşağı kaydırıp <strong>"Ana Ekrana Ekle"</strong> (Add to Home Screen) seçeneğini seçin.</span>
+                    </li>
+                    <li>
+                        <span class="step-num">3</span>
+                        <span>Sağ üst köşedeki <strong>"Ekle"</strong> butonuna dokunun. Agora artık ana ekranınızda bir uygulama olarak yer alacaktır!</span>
+                    </li>
+                </ol>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-block" data-close="modal-ios-install">Tamam, Anladım</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA MOBILE / DESKTOP INSTALL FLOATING BANNER -->
+    <aside id="pwa-install-banner" class="pwa-install-banner hidden" aria-label="Uygulamayı Cihazınıza Yükleyin">
+        <div class="pwa-banner-content">
+            <img src="/icons/icon-192.png" alt="Agora Simge" class="pwa-banner-icon" width="44" height="44">
+            <div class="pwa-banner-text">
+                <strong class="pwa-banner-title">Agora'yı Yükle</strong>
+                <p class="pwa-banner-desc">Hızlı erişim ve çevrimdışı çalışma için cihazına indir.</p>
+            </div>
+        </div>
+        <div class="pwa-banner-actions">
+            <button id="btn-pwa-banner-install" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-cloud-arrow-down"></i> <span>Yükle</span>
+            </button>
+            <button id="btn-pwa-banner-close" class="btn-icon btn-sm" title="Kapat" aria-label="Kapat">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </aside>
 
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toast-container" class="toast-container"></div>

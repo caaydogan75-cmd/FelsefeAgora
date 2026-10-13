@@ -46,4 +46,4 @@ Render paneline aşağıdaki değişkenleri **Environment Variables** bölümün
 
 ## 🌐 4. Canlı Adresiniz
 Deployment tamamlandığında Render size özel bir alan adı verecektir:
-👉 **`https://felsefe-agora.onrender.com`**
+👉 **`https://felsefeagora.onrender.com`**
