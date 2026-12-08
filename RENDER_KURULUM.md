@@ -36,11 +36,11 @@ Render paneline aşağıdaki değişkenleri **Environment Variables** bölümün
 
 | Key | Value / Açıklama |
 |---|---|
-| `GEMINI_API_KEY` | Kendi Gemini API anahtarınız (Örn: `AIzaSy...`) |
-| `GEMINI_MODEL` | `gemini-2.0-flash` |
+| `ANTHROPIC_API_KEY` | Kendi Anthropic (Claude) API anahtarınız (Örn: `sk-ant-...`) |
+| `CLAUDE_MODEL` | `claude-sonnet-5-5` |
 | `MONGODB_URI` | `mongodb+srv://...` (MongoDB Atlas bağlantı cümleniz) |
 
-> ⚠️ **Not**: `GEMINI_API_KEY` ve `MONGODB_URI` değerlerini Render paneline ekledikten sonra **Deploy** butonuna basarak canlıya alabilirsiniz!
+> ⚠️ **Not**: `ANTHROPIC_API_KEY` ve `MONGODB_URI` değerlerini Render paneline ekledikten sonra **Deploy** butonuna basarak canlıya alabilirsiniz!
 
 ---
 

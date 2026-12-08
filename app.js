@@ -133,7 +133,7 @@ const INITIAL_ESSAYS = [
     }
 ];
 
-// --- VIRTUAL TEACHERS AI REVIEW GENERATOR (GEMINI INTEGRATION) ---
+// --- VIRTUAL TEACHERS AI REVIEW GENERATOR (CLAUDE INTEGRATION) ---
 async function fetchVirtualTeacherReviews(category, content) {
     try {
         const response = await fetch('/api/evaluate', {

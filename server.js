@@ -2,7 +2,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 const path = require('path');
 const { exec } = require('child_process');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const Anthropic = require('@anthropic-ai/sdk');
 const mongoose = require('mongoose');
 const Essay = require('./models/Essay');
 
@@ -94,7 +94,7 @@ app.delete('/api/essays/:id', async (req, res) => {
 
 // --- EVALUATION API ROUTE ---
 
-// Route for evaluation API using Gemini
+// Route for evaluation API using Claude (Anthropic)
 app.post('/api/evaluate', async (req, res) => {
     const { category, content } = req.body;
 
@@ -102,31 +102,27 @@ app.post('/api/evaluate', async (req, res) => {
         return res.status(400).json({ error: 'Kategori ve içerik alanları zorunludur.' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey || apiKey === 'your_gemini_api_key_here') {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey || apiKey === 'your_anthropic_api_key_here') {
         return res.status(500).json({ 
             error: 'API anahtarı bulunamadı.',
-            details: 'Lütfen sunucu dizinindeki .env dosyasında geçerli bir GEMINI_API_KEY tanımlayın.'
+            details: 'Lütfen sunucu dizinindeki .env dosyasında geçerli bir ANTHROPIC_API_KEY tanımlayın.'
         });
     }
 
     try {
-        const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({
-            model: process.env.GEMINI_MODEL || "gemini-2.0-flash",
-            generationConfig: {
-                responseMimeType: "application/json"
-            }
-        });
+        const anthropic = new Anthropic({ apiKey });
+        const modelName = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 
-        const prompt = `
-Sen iki farklı lise felsefe öğretmenisin. Sana gönderilen öğrenci makalesini okuyup, kendi felsefi ekollerine göre yapıcı ama derinlemesine eleştiriler/yorumlar yapacaksın.
+        const systemPrompt = `Sen iki farklı lise felsefe öğretmenisin. Sana gönderilen öğrenci makalesini okuyup, kendi felsefi ekollerine göre yapıcı ama derinlemesine eleştiriler/yorumlar yapacaksın.
 
 Öğretmenler:
 1. Dr. Evrim Yılmaz (Evrimsel Biyolog & Materyalist): Materyalist ve evrimsel eleştiri yapar. İnsanın zihinsel, ahlaki ve estetik tüm çıktılarının biyolojik evrimimizin ve elektrokimyasal beyin yapımızın bir sonucu olduğunu savunur. Aşkın, metafiziksel iddiaları eleştirir ve materyalist temelleri sorgulatır.
 2. Prof. Dr. Cemal Turgut (Kartezyen Felsefeci & Dualist): Kartezyen, dualist ve ruh/bilinç odaklı eleştiri yapar. Zihin ile bedenin (res cogitans ve res extensa) iki ayrı cevher olduğunu savunur. İnsan bilincini ve ruhunu biyolojik nöronlara indirgeyen materyalist sığlığı eleştirir, bilincin aşkınlığını ve metafiziksel boyutunu korur.
 
-Öğrenci Makalesi Detayları:
+Yorumlar samimi, öğrencileri motive edici, kendi felsefi görüşlerinden ödün vermeyen tarzda ve her öğretmen için 3-5 cümle uzunluğunda olmalıdır. Sadece ve sadece geçerli JSON formatında yanıt ver; JSON dışında hiçbir açıklama veya markdown işareti ekleme.`;
+
+        const userPrompt = `Öğrenci Makalesi Detayları:
 Kategori: ${category}
 İçerik: ${content}
 
@@ -134,32 +130,47 @@ Lütfen bu makaleyi her iki öğretmen perspektifinden değerlendir ve sonucu ta
 {
   "evrim": "Dr. Evrim Yılmaz'ın öğrenci makalesi hakkındaki yorumu (Türkçe)",
   "cemal": "Prof. Dr. Cemal Turgut'un öğrenci makalesi hakkındaki yorumu (Türkçe)"
-}
+}`;
 
-Yorumlar samimi, öğrencileri motive edici ancak kendi felsefi görüşlerinden ödün vermeyen tarzda olmalıdır. JSON formatı haricinde hiçbir metin üretme.
-`;
+        const message = await anthropic.messages.create({
+            model: modelName,
+            max_tokens: 4096,
+            system: systemPrompt,
+            messages: [
+                { role: 'user', content: userPrompt }
+            ]
+        });
 
-        const result = await model.generateContent(prompt);
-        let responseText = result.response.text().trim();
-        
+        const textBlock = message.content.find((block) => block.type === 'text');
+        let responseText = textBlock ? textBlock.text.trim() : '';
+
         // Clean up markdown block wrappers if present
         if (responseText.startsWith('```')) {
-            responseText = responseText.replace(/^```(?:json)?\n?/i, '').replace(/```$/, '').trim();
+            responseText = responseText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
         }
-        
+
         // Parse JSON response
         let parsedResult;
         try {
             parsedResult = JSON.parse(responseText);
         } catch (parseError) {
-            console.error('JSON parsing error:', responseText);
-            throw new Error('Yapay zeka yanıtı geçerli bir JSON formatında değil.');
+            const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                parsedResult = JSON.parse(jsonMatch[0]);
+            } else {
+                console.error('JSON parsing error:', responseText);
+                throw new Error('Yapay zeka yanıtı geçerli bir JSON formatında değil.');
+            }
+        }
+
+        if (!parsedResult.evrim || !parsedResult.cemal) {
+            throw new Error('Yapay zeka yanıtında beklenen öğretmen değerlendirme alanları eksik.');
         }
 
         res.json(parsedResult);
 
     } catch (error) {
-        console.error('Gemini API Error:', error);
+        console.error('Claude API Error:', error);
         res.status(500).json({ 
             error: 'Değerlendirme üretilirken bir hata oluştu.',
             details: error.message 
@@ -173,8 +184,8 @@ app.listen(PORT, () => {
     console.log(`==================================================`);
     console.log(` AGORA FELSEFE PORTFÖYÜ SUNUCUSU ÇALIŞIYOR`);
     console.log(` Adres: ${url}`);
-    console.log(` Model: ${process.env.GEMINI_MODEL || 'gemini-2.0-flash'}`);
-    console.log(` API Anahtarı Durumu: ${process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here' ? 'Aktif' : 'Eksik (Lütfen .env dosyasını kontrol edin)'}`);
+    console.log(` Model: ${process.env.CLAUDE_MODEL || 'claude-sonnet-5-5'}`);
+    console.log(` API Anahtarı Durumu: ${process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY !== 'your_anthropic_api_key_here' ? 'Aktif' : 'Eksik (Lütfen .env dosyasını kontrol edin)'}`);
     console.log(`==================================================`);
 
     // Automatic browser opening (only in local desktop mode)
