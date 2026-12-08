@@ -1,19 +1,13 @@
 const express = require('express');
 const dotenv = require('dotenv');
 const path = require('path');
-const fs = require('fs');
 const { exec } = require('child_process');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const mongoose = require('mongoose');
 const Essay = require('./models/Essay');
 
-// Load environment variables from execution folder
-const cwdEnvPath = path.join(process.cwd(), '.env');
-if (fs.existsSync(cwdEnvPath)) {
-    dotenv.config({ path: cwdEnvPath });
-} else {
-    dotenv.config();
-}
+// Load environment variables
+dotenv.config();
 
 // Connect to MongoDB
 if (process.env.MONGODB_URI) {
